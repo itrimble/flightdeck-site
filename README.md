@@ -2,7 +2,7 @@
 
 Find a coding session across Mac and Linux computers, read the last lines of output and open the exact tmux pane or iTerm2 split that needs a reply.
 
-**[Start with the GitHub guide](docs/guide.md)** · [Watch the 35-second tour](https://flightdeck.remnantsecurity.com/#tour) · [Read the illustrated guide](https://flightdeck.remnantsecurity.com/guide/)
+**[Start with the GitHub guide](docs/guide.md)** · [Watch the 35-second tour](https://flightdeck.remnantsecurity.com/#tour) · [Read the illustrated guide](https://flightdeck.remnantsecurity.com/guide/) · [Download the four-page PDF](guide/Flightdeck-Guide.pdf)
 
 ![Eight sample coding projects across three machines, with Atlas waiting for a reply](screens/fleet.webp)
 
@@ -13,6 +13,7 @@ Find a coding session across Mac and Linux computers, read the last lines of out
 | I want to… | How |
 | --- | --- |
 | [Find an agent](docs/guide.md#find-a-terminal) | Press **⌘K** on macOS or **Ctrl+K** on Linux. Try a folder and agent together. |
+| [Search the terminal list](docs/guide.md#use-the-same-pane-from-a-shell) | In `flightdeck-tui`, press `/`, enter a project and an agent, then check the matching pane ID. |
 | [Open the same pane in a shell](docs/guide.md#use-the-same-pane-from-a-shell) | Copy the ID from `flightdeck-tui --list`. Use `--session` to open it in watch mode. |
 | [Reply from a phone](https://flightdeck.remnantsecurity.com/guide/#phone) | Use your private Tailscale Serve address, choose the card and check the split. |
 | [Reconnect after sleep](docs/guide.md#when-a-machine-goes-offline) | Choose **Retry now** for the affected machine. Read the last lines before resending. |
@@ -28,9 +29,10 @@ For help, [contact support](mailto:iantrimble@remnantsecurity.com). Include your
 GitHub Pages serves the root of `main` at [flightdeck.remnantsecurity.com](https://flightdeck.remnantsecurity.com/).
 
 1. Edit the Flightdeck product overlay in `site-templates/sites/flightdeck/`. The GitHub guide comes from `public/docs/guide.md` in that overlay. Keep configuration and recordings of real work outside this repository.
-2. From the shared template checkout, run `npm ci` and `python3 sites/flightdeck/build.py`. The build prepares a temporary copy of the engine, renders the site and checks the product components.
-3. Preview `previews/flightdeck/` locally. Check the tour, keyboard navigation, image captions, reduced motion and the guide at phone and desktop widths.
-4. Copy the verified output here, including `CNAME` and `.nojekyll`. Remove obsolete generated assets from the change. Preserve `.github/` and this README.
-5. Run `python3 -B .github/checks/site.py` and `node --check ui.js`. Open a pull request and wait for **Verify public site** before merging. Check HTTPS and the guide after deployment.
+2. When editing the illustrated guide, refresh `public/guide/Flightdeck-Guide.pdf` from the served page in Chromium. Load all screenshots before printing. Use Letter paper with 0.45-inch vertical and 0.55-inch horizontal margins, tagged output and no headers or footers. Check the four pages and links before copying the same file into the preview download.
+3. From the shared template checkout, run `npm ci` and `python3 sites/flightdeck/build.py`. The build prepares a temporary copy of the engine, renders the site and checks the product components.
+4. Preview `previews/flightdeck/` locally. Check the tour, keyboard navigation, image captions, reduced motion and the guide at phone and desktop widths.
+5. Copy the verified output here, including `CNAME` and `.nojekyll`. Remove obsolete generated assets from the change. Preserve `.github/` and this README.
+6. Run `python3 -B .github/checks/site.py` and `node --check ui.js`. Open a pull request and wait for **Verify public site** before merging. Check HTTPS and the guide after deployment.
 
 The desktop captures and phone browser examples use an isolated sample service. The public site has no connection to the private phone interface.

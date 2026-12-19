@@ -19,10 +19,13 @@
   </header>
   <main>
     <div class="intro">
-      <p class="eyebrow">Flightdeck user guide &nbsp; / &nbsp; macOS + Linux</p>
-      <h1>Pick up a session.</h1>
-      <p>Already running Flightdeck? Press <kbd>⌘K</kbd> on Mac or <kbd>Ctrl+K</kbd> on Linux. Enter a machine, folder or coding agent. Use the arrow keys and press Return to open the selected pane.</p>
-      <p class="note">This guide covers the development build. There’s no public installer yet. <a href="https://github.com/itrimble/flightdeck-site/blob/main/docs/guide.md">Read the quick start on GitHub</a>.</p>
+      <h1>Flightdeck user guide</h1>
+      <p>To return to a coding session, press <kbd>⌘K</kbd> on Mac or <kbd>Ctrl+K</kbd> on Linux. Enter a machine, folder or agent. Use the arrow keys and press Return to open the selected pane.</p>
+      <p class="note">This guide covers the development build. There’s no public installer yet.</p>
+      <div class="guide-links">
+        <a href="https://github.com/itrimble/flightdeck-site/blob/main/docs/guide.md">Quick start on GitHub</a>
+        <a href="/guide/Flightdeck-Guide.pdf" download>Download PDF (4 pages)</a>
+      </div>
     </div>
     <nav aria-label="On this page">
       <a href="#connect">Connect</a><a href="#find">Find a pane</a><a href="#write">Reply</a>
@@ -60,9 +63,10 @@
     </section>
     <section id="terminal">
       <h2>Open that pane from a shell</h2>
-      <p>On the computer running the Flightdeck service, list its sessions. The first column is the ID. The next four show the machine, agent, access and project.</p>
+      <p>Run <code>flightdeck-tui</code> on the computer running Flightdeck. Press <kbd>/</kbd>, type <code>atlas codex</code> and press Return. Check the agent and pane ID under the project name. Use the arrows to choose a match and press Return to watch.</p>
+      <p>To open a specific split from a shell, list the sessions. The first column is the ID.</p>
       <pre tabindex="0" aria-label="List available sessions"><code>flightdeck-tui --list</code></pre>
-      <p>In the Atlas example, the Codex pane on Forge Linux has the ID <code>forge/tmux:%12</code>. Replace the entire quoted value with the one from your list.</p>
+      <p>Replace the quoted ID with one from your list. Include the machine name. A full ID ending in <code>%1</code> won’t select <code>%12</code>.</p>
       <pre tabindex="0" aria-label="Open the example Atlas session"><code>flightdeck-tui --session 'forge/tmux:%12'</code></pre>
       <p><strong>live</strong> means the pane can accept input. You still start in watch mode. <strong>record</strong> is a read-only transcript. For <strong>no screen</strong>, return to the original terminal. If the ID has disappeared, press Escape and list the sessions again.</p>
     </section>

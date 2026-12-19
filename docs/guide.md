@@ -1,6 +1,6 @@
 # Flightdeck quick start
 
-[Watch the desktop tour](https://flightdeck.remnantsecurity.com/#tour) · [Illustrated user guide](https://flightdeck.remnantsecurity.com/guide/) · [Reconnect](#when-a-machine-goes-offline)
+[Watch the desktop tour](https://flightdeck.remnantsecurity.com/#tour) · [Illustrated user guide](https://flightdeck.remnantsecurity.com/guide/) · [Download the PDF](../guide/Flightdeck-Guide.pdf) · [Reconnect](#when-a-machine-goes-offline)
 
 Flightdeck shows coding sessions on your Macs and Linux computers. This guide covers the development build. The website uses sample sessions. It cannot open a connection to your machines.
 
@@ -18,7 +18,11 @@ Press **O** on a project to open its current terminal directly. Use **N** to sta
 
 ## Use the same pane from a shell
 
-Run the terminal client on the computer running the Flightdeck service.
+Run `flightdeck-tui` on the computer running the Flightdeck service. Press `/` in the list and enter `atlas codex`. Search terms can match the machine, folder, project, agent or topic in any order. They have to match the same split.
+
+Press Return to keep the results. Check the agent and ID under the title. Use the arrows to move between matches and press Return to watch one. If the split disappears, the viewer waits for it with typing off. Press Esc to go back and Esc again to clear the search.
+
+To jump straight to a pane next time, list the IDs from a shell.
 
 ```sh
 flightdeck-tui --list
@@ -30,7 +34,7 @@ The first column identifies the exact session. The other columns show the machin
 forge/tmux:%12    forge    codex    live    Atlas
 ```
 
-Copy the full ID from your own list, including the machine name.
+Copy the full ID from your own list, including the machine name. An exact search for `forge/tmux:%1` won’t select `forge/tmux:%12`.
 
 ```sh
 flightdeck-tui --session 'forge/tmux:%12'
