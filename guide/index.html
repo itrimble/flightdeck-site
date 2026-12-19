@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Using Flightdeck on Mac and Linux | User guide</title>
+  <meta name="description" content="Connect a machine, find a coding session, open a tmux pane or iTerm2 split and safely resume work after a disconnect.">
+  <link rel="canonical" href="https://flightdeck.remnantsecurity.com/guide/">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/flightdeck.css">
+  <link rel="stylesheet" href="/guide/guide.css">
+  <script defer src="/ui.js"></script>
+</head>
+<body id="guide-top" class="guide">
+  <header>
+    <a class="brand" href="/"><img src="/icon-512.png" width="38" height="38" alt="">Flightdeck</a>
+    <a href="/#tour">Watch the tour</a>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">User guide &nbsp; / &nbsp; macOS + Linux</p>
+      <h1>Pick up a session.</h1>
+      <p>Already running Flightdeck? Press <kbd>⌘K</kbd> on Mac or <kbd>Ctrl+K</kbd> on Linux. Enter a machine, folder or coding agent. Use the arrow keys and press Return to open the selected pane.</p>
+      <p class="note">This guide covers the development build. There’s no public installer yet.</p>
+    </div>
+    <nav aria-label="On this page">
+      <a href="#connect">Connect</a><a href="#find">Find a pane</a><a href="#write">Reply</a>
+      <a href="#start">Start a session</a><a href="#shortcuts">Shortcuts</a><a href="#recover">Reconnect</a>
+    </nav>
+    <section id="connect">
+      <h2>Connect your computers</h2>
+      <p>The service runs on the computer where you open Flightdeck. It uses Python 3 on each machine and your existing SSH setup to reach the others. Before adding a computer, check that you can sign in to it without an interactive prompt.</p>
+      <p>On the computer running Flightdeck, add machines to <code>~/.config/flightdeck/config.json</code>. Give each one a unique ID using lowercase letters, numbers and hyphens. Replace <code>my-linux</code> with your own SSH host. Use <code>null</code> for this computer.</p>
+      <pre tabindex="0" aria-label="Example configuration"><code>{
+  "machines": [
+    { "id": "desk", "name": "Desk", "ssh": null },
+    { "id": "linux", "name": "Linux", "ssh": "my-linux" }
+  ]
+}</code></pre>
+      <p>Restart the Flightdeck service after saving. For interactive access on Linux, run your agent inside tmux. On a Mac, use tmux or enable iTerm2’s Python API with the <code>iterm2</code> module installed for the probe.</p>
+    </section>
+    <section id="find">
+      <h2>Find the right split</h2>
+      <p>Choose <strong>Terminals</strong> to search across machines, even when the grid shows just one. Try <code>atlas codex</code>. Each word narrows the list. Check the machine and pane ID if two results share a folder. Choose <strong>All sessions</strong> to include plain shells.</p>
+      <figure>
+        <img src="/screens/match.webp" width="1280" height="720" loading="lazy" alt="The search for atlas codex finds the Route import pane on Forge Linux.">
+        <figcaption>The picker finds a single Codex pane. Sample sessions, 19 Dec 2026 UTC.</figcaption>
+      </figure>
+      <p>Press <kbd>O</kbd> on a card or inside a project to open the current terminal in a separate window. Opening that pane again brings its window forward. Use <strong>Open in Terminal</strong> on Mac or <strong>Open in terminal app</strong> on Linux for the text client. The copy button gives you the equivalent command for a shell with <code>flightdeck-tui</code> on its path.</p>
+    </section>
+    <section id="write">
+      <h2>Read first, then reply</h2>
+      <p>Open a project card with Return and switch splits with <kbd>[</kbd> or <kbd>]</kbd>. Press <kbd>M</kbd> to compose a message. Each pane keeps its own draft while you switch. A sent message goes to the actual agent.</p>
+      <p>In a terminal window, choose <strong>Type live</strong> or press Return to send individual keys. Press <kbd>Control+]</kbd> to stop. While typing, Escape goes to the remote program. When you’re watching, Escape closes the separate window.</p>
+      <p>A read-only record has no input controls. A coding process outside tmux or iTerm2 may appear without a screen. Go back to its original terminal to interact with it. Optional Cursor Cloud sessions accept messages only.</p>
+    </section>
+    <section id="start">
+      <h2>Start a fresh session</h2>
+      <p>Press <kbd>N</kbd>, select an online computer with tmux and enter a folder that exists there. Pick an installed agent or <strong>Only a shell</strong>. Check the destination before choosing <strong>Start</strong>. Closing the viewer leaves the tmux job running.</p>
+    </section>
+    <section id="shortcuts">
+      <h2>Make room for the work</h2>
+      <dl>
+        <dt><kbd>/</kbd></dt><dd>Filter the project grid.</dd>
+        <dt><kbd>1</kbd>–<kbd>9</kbd> &nbsp; <kbd>0</kbd></dt><dd>Show one machine or return to all of them.</dd>
+        <dt><kbd>C</kbd></dt><dd>Arrange panels and card sizes. Choose System, Midnight, Lagoon or Daylight. Select Less motion to turn off transitions.</dd>
+        <dt><kbd>P</kbd></dt><dd>Show the project panels. In a narrow window, switch between panels and terminal.</dd>
+        <dt><kbd>W</kbd> &nbsp; <kbd>+</kbd> &nbsp; <kbd>−</kbd></dt><dd>Toggle line wrapping or adjust terminal text size.</dd>
+        <dt><kbd>?</kbd></dt><dd>Open the shortcut list in the main window.</dd>
+      </dl>
+    </section>
+    <section id="recover">
+      <h2>After a connection drops</h2>
+      <p>Wake the remote machine and check its SSH connection. Leave the window open while it reconnects. Wait for a fresh screen and confirm the pane before enabling live input again. If a send was interrupted, read the last lines before retrying. The agent may have received it.</p>
+      <h3>Keep access private</h3>
+      <p>The desktop and terminal client share a local Unix socket. The optional phone page runs separately behind Tailscale Serve and checks your Tailscale login. Keep it on your private network. This website has no connection to your fleet.</p>
+      <p>For help, email <a href="mailto:iantrimble@remnantsecurity.com">iantrimble@remnantsecurity.com</a> with the platform and steps to reproduce the issue. Leave out keys, host names and private terminal output.</p>
+    </section>
+    <footer><a href="/">← Flightdeck</a><a href="#guide-top">Back to top ↑</a></footer>
+  </main>
+</body>
+</html>

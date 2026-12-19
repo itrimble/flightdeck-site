@@ -1,0 +1,115 @@
+/* Flightdeck keeps the shared kit's typography, video controls and focus rings. */
+:root { color-scheme: dark; scroll-padding-top: 4.5rem; --night: #090c16; --wash: #121928; }
+body {
+  min-width: 0;
+  background: radial-gradient(ellipse 44rem 37rem at 74% 19rem, #24396763, transparent),
+              radial-gradient(ellipse 24rem 34rem at 6% 3rem, #1c2c5155, transparent), var(--night);
+  color: #e8eefc;
+}
+body header { background: #090d19ee; border-color: #26334e; }
+header > div { min-height: 3.65rem; }
+header a, #top a { transition: color .18s ease, border-color .18s ease, background-color .18s ease; }
+main > section { border-color: #24314a; }
+#top { max-width: 78rem; padding-block: clamp(3rem, 6.5vw, 5.6rem); }
+#top > div:first-child { column-gap: clamp(1.5rem, 4vw, 4.2rem); }
+#root > .min-h-screen { background: transparent; }
+#root > .min-h-screen > header { background: #0a101dee; border-color: #293950; }
+#root header nav > a[href="#buy"] { display: none; }
+#top h1 { font-size: clamp(2.5rem, 5.1vw, 4.6rem); line-height: 1.08; letter-spacing: -.052em; }
+body:not(.guide) main > section:not(#top) { scroll-margin-top: 0; padding-block: clamp(2.5rem, 5vw, 4.4rem); }
+#top, #tour, #context { position: relative; }
+#tour, #context, #workflow, #gallery, #sessions, #privacy, #buy, #faq { border-top: 1px solid #24314a; }
+#context > div { border-radius: 1.1rem; }
+#root main h2 { line-height: 1.2; }
+#top p.max-w-xl { text-wrap: pretty; }
+#root nav { flex-wrap: wrap; justify-content: end; }
+#root nav a { min-height: 32px; align-content: center; }
+#root nav a[href="#tour"] { background: #172a42; border-color: #709ad6; color: #bad6ff; }
+#root figure video + button, .expand { min-height: 42px; background: #091122ed; border: 1px solid #516885; font: 500 .79rem ui-monospace, monospace; }
+.expand { position: absolute; left: 1rem; bottom: 1rem; color: #ebf5ff; padding-inline: 1rem; border-radius: 2rem; cursor: pointer; }
+#root figure video + button:hover, .expand:hover { background: #254070; }
+#root figure video:fullscreen { object-fit: contain; }
+#root figure:has(video:fullscreen) { background: #090d17; }
+#root figure > div:fullscreen { display: grid; place-items: center; }
+#root figure > div:fullscreen video { object-fit: contain; height: 100%; max-height: 100dvh; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  #root nav { gap: .75rem; }
+  #root nav a[href="#context"], #root nav a[href="#faq"] { display: none; }
+  #top div.mt-8 { gap: .55rem; }
+  #top a { padding-inline: .8rem; }
+}
+#top img[width="84"] { width: 4rem; height: 4rem; filter: drop-shadow(0 .45rem 1.4rem #325dc34d); }
+#top p.text-xl { font-size: clamp(1.4rem, 2.3vw, 1.95rem); line-height: 1.18; letter-spacing: -.035em; }
+#top p.max-w-xl { color: #b1bfd8; line-height: 1.65; }
+#top p.font-mono, main .text-zinc-400, figcaption { color: #9eafcc; }
+#top p.rounded-full { color: #86dec9; border-color: #4994828c; background: #155e523b; }
+#top a[href="#tour"], #buy a[href="#tour"] { background: #a8ccff; color: #101b38; border-color: transparent; }
+#top a[href="#tour"]::before, #buy a[href="#tour"]::before { content: '▶'; margin-right: .68em; font-size: .8em; }
+#top a[href="#tour"]:hover, #buy a[href="#tour"]:hover { background: #d9eaff; }
+#top :is(a, p.rounded-full), #buy a { white-space: nowrap; }
+#top figure > div, #tour figure > div, #context figure > div {
+  border-color: #6688c570; background: linear-gradient(155deg, #263e65, #152442 35%, #1f314b);
+  border-radius: 1rem; box-shadow: 0 1.75rem 4rem -1.75rem #000b, 0 0 5.5rem -2rem #5489eb45;
+}
+figure > div { border-color: #384564; }
+figcaption { font-style: italic; line-height: 1.55; }
+main h2 { letter-spacing: -.045em; text-wrap: balance; }
+#workflow ol { border-color: #2d3a54; background: #29354f; border-radius: .85rem; }
+#workflow li { background: linear-gradient(120deg, #131d30, #0e1525); padding: 1.7rem; }
+#workflow li p, #tour p, #gallery p { line-height: 1.65; }
+#gallery [role=region] { scrollbar-color: #42618b #121928; }
+#gallery figure { width: min(86vw, 32rem); }
+#gallery figure > div { background: #121b2d; border-color: #314360; }
+#gallery img, #context img { cursor: zoom-in; }
+#buy .text-6xl { font-size: clamp(1.7rem, 4.4vw, 3rem); }
+#buy .text-6xl, #buy h2 { overflow-wrap: anywhere; }
+#buy div.rounded-lg { background: linear-gradient(130deg, #142547, #0d1427); }
+#sessions table { line-height: 1.6; }
+#sessions tr { border-color: #273249; }
+dialog.lightbox { background: #0e1525; color: #dce8ff; max-height: 96dvh; max-width: min(96vw, 88rem); padding: .7rem; border-radius: 1rem; border: 1px solid #536687; }
+dialog.lightbox::backdrop { background: #030714ee; }
+dialog.lightbox img { width: auto; max-height: 77dvh; object-fit: contain; margin-inline: auto; }
+dialog.lightbox button { display: block; padding: .35rem .65rem; margin: 0 0 .5rem auto; }
+dialog.lightbox p { text-align: center; font-size: .88rem; padding: .75rem; font-style: italic; }
+:focus-visible { outline: 2px solid #a4dcff; outline-offset: 3px; }
+@media (min-width: 768px) {
+  #top > div:first-child { grid-template-columns: minmax(19rem, .78fr) minmax(0, 1.25fr); }
+  #tour .grid { grid-template-columns: .55fr 1fr; }
+}
+@media (max-width: 767px) {
+  header > div { min-height: 3rem; }
+  #top { padding-block: 2.2rem; }
+  #top img[width="84"] { width: 3.1rem; height: 3.1rem; }
+  #top p.mt-6 { margin-top: 1rem; }
+  #top a { padding-inline: .85rem; }
+  #root nav { flex-wrap: nowrap; }
+  #root figure video + button, .expand { min-height: 36px; padding-inline: .64rem; line-height: 1; }
+  #root .expand { left: .75rem; bottom: .75rem; }
+  #root figure video + button { bottom: .75rem; right: .75rem; }
+  #top .mt-8 { margin-top: 1.2rem; }
+  #top .grid { gap: 1.6rem; }
+  #top p.max-w-xl { max-width: 30rem; margin-inline: auto; }
+  #buy .rounded-lg { padding: 1.25rem; }
+  #sessions table { font-size: .79rem; }
+  #sessions td, #sessions th { padding-inline: .44rem; white-space: normal; overflow-wrap: anywhere; }
+}
+@media (max-width: 385px) {
+  header nav { gap: .6rem; }
+  #top a { font-size: .8rem; padding-inline: .6rem; }
+}
+@media (max-width: 345px) {
+  #root nav a[href="#tour"] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+html.viewing { overflow: hidden; }
+dialog.lightbox > div { display: flex; align-items: center; gap: .4rem; padding-bottom: .7rem; }
+dialog.lightbox button { margin: 0; min-height: 2.75rem; cursor: pointer; font-size: .9rem; border: solid 1px #486183; border-radius: .65rem; background: #152039; }
+dialog.lightbox button:last-child { margin-left: auto; }
+dialog.lightbox button:hover { background: #23416b; }
+dialog.lightbox img { display: block; max-width: 100%; max-height: calc(96dvh - 10rem); }
+figure img:focus-visible { outline-offset: -3px; }
+@media (max-width: 400px) {
+  dialog.lightbox button { padding: .3rem .45rem; font-size: .8rem; }
+}
