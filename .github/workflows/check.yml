@@ -1,0 +1,21 @@
+name: Check Flightdeck website
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Verify public site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the published pages, links and media
+        run: |
+          python3 -B .github/checks/site.py
+          node --check ui.js
+          for script in assets/*.js; do node --input-type=module --check < "$script"; done

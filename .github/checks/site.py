@@ -1,0 +1,132 @@
+"""Check the published Pages tree without installing the template toolchain."""
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import re
+import struct
+from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parents[2]
+DOMAIN = "flightdeck.remnantsecurity.com"
+BASE = f"https://{DOMAIN}/"
+PAGES = {BASE: ROOT / "index.html", BASE + "guide/": ROOT / "guide/index.html"}
+
+
+class Document(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+        self.refs = set()
+        self.scripts = []
+        self.captions = []
+        self.title_count = self.videos = 0
+        self.capture = None
+        self.canonical = None
+        self.html = path.read_text(encoding="utf-8")
+        self.feed(self.html)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if "id" in a:
+            assert a["id"] not in self.ids, a["id"]
+            self.ids.add(a["id"])
+        if tag == "h1":
+            self.title_count += 1
+        if tag == "a":
+            self.links.append(a["href"])
+        if tag == "link" and a.get("rel") == "canonical":
+            self.canonical = a["href"]
+        elif tag == "link" and "href" in a:
+            self.refs.add(a["href"])
+        if tag == "video":
+            self.videos += 1
+            assert "muted" in a and a.get("aria-label") and "poster" in a
+            assert "autoplay" not in a
+        if tag == "img":
+            assert {"alt", "width", "height"} <= a.keys()
+            if "screens/" in a["src"]:
+                assert a["alt"]
+        if tag == "meta" and a.get("property") == "og:image":
+            self.refs.add(a["content"])
+        for name in ("src", "poster", "data-src"):
+            if a.get(name):
+                self.refs.add(a[name])
+        if tag == "figcaption":
+            self.capture = tag
+            self.captions.append("")
+        if tag == "script" and "src" not in a:
+            assert a.get("type") == "application/ld+json"
+            self.capture = tag
+            self.scripts.append("")
+
+    def handle_data(self, data):
+        if self.capture == "script":
+            self.scripts[-1] += data
+        elif self.capture == "figcaption":
+            self.captions[-1] += data
+
+    def handle_endtag(self, tag):
+        if self.capture == tag:
+            self.capture = None
+
+
+def check():
+    assert (ROOT / "CNAME").read_text().strip() == DOMAIN
+    assert (ROOT / ".nojekyll").exists()
+    assert f"Sitemap: {BASE}sitemap.xml" in (ROOT / "robots.txt").read_text()
+    sitemap = ElementTree.parse(ROOT / "sitemap.xml")
+    assert {loc.text for loc in sitemap.findall(".//{*}loc")} == PAGES.keys()
+    docs = {url: Document(path) for url, path in PAGES.items()}
+    assets = {"ui.js"}
+    for url, doc in docs.items():
+        assert doc.canonical == url and doc.title_count == 1
+        assert len(doc.captions) == doc.html.count("<figure") > 0
+        assert all("Sample sessions" in c and re.search(r"\d{1,2} \w+ \d{4} UTC", c) for c in doc.captions)
+        assert not re.search(r"(localhost|127\.0\.0\.1|\.ts\.net|/Users/|/home/|\.env\b|PLACEHOLDER)", doc.html)
+        for link in doc.links:
+            dest = urlsplit(urljoin(url, link))
+            if dest.scheme == "mailto":
+                assert dest.path.endswith("@remnantsecurity.com")
+                continue
+            assert dest.scheme == "https"
+            if dest.hostname != DOMAIN:
+                assert dest.hostname in ("remnantsecurity.com", "apps.remnantsecurity.com")
+                continue
+            page = docs[dest._replace(fragment="").geturl()]
+            assert not dest.fragment or dest.fragment in page.ids, link
+        for raw in doc.refs:
+            item = urlsplit(urljoin(url, raw))
+            assert item.hostname == DOMAIN and item.scheme == "https", raw
+            assets.add(item.path.lstrip("/"))
+    for path in sorted(assets):
+        file = ROOT / path
+        assert file.is_file() and file.stat().st_size and file.resolve().is_relative_to(ROOT), path
+
+    home = docs[BASE]
+    schema = json.loads(home.scripts[0])
+    assert schema["@type"] == "SoftwareApplication" and schema["url"] == BASE
+    assert "offers" not in schema and "In development" in home.html
+    assert home.videos == 2 and len(list((ROOT / "screens").glob("*.webp"))) == 10
+    assert "font-style: italic" in (ROOT / "flightdeck.css").read_text()
+    assert "prefers-reduced-motion" in (ROOT / "ui.js").read_text()
+    assert all((ROOT / f"screens/{p.name}").relative_to(ROOT).as_posix() in assets for p in (ROOT / "screens").glob("*.webp"))
+    for name in ("reel", "workflow"):
+        for ext in ("webm", "mp4"):
+            key = f"media/{name}.{ext}"
+            assert key in assets and (ROOT / key).stat().st_size <= 3 * 1024**2
+            header = (ROOT / key).read_bytes()[:12]
+            assert (header[4:8] == b"ftyp" if ext == "mp4" else header[:4] == b"\x1aE\xdf\xa3")
+    for name, size in {"favicon": (32, 32), "og-image": (1200, 630), "apple-touch-icon": (180, 180),
+                       **{f"icon-{n}": (n, n) for n in (64, 256, 512)}}.items():
+        header = (ROOT / f"{name}.png").read_bytes()[:24]
+        assert header[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", header[16:24]) == size
+    print(f"Validated {len(docs)} pages, {len(assets)} assets, both videos and all local links.")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
+    check()
