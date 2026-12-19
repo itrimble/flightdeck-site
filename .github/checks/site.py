@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = "flightdeck.remnantsecurity.com"
+PDF = "guide/Flightdeck-Guide.pdf"
 BASE = f"https://{DOMAIN}/"
 GITHUB_GUIDE = "https://github.com/itrimble/flightdeck-site/blob/main/docs/guide.md"
 DATE = re.compile(r"\d{1,2} \w+ \d{4} UTC")
@@ -84,6 +85,9 @@ def check_guides(pages):
     assert "(docs/guide.md)" in sources[paths[0]]
     example = "flightdeck-tui --session 'forge/tmux:%12'"
     assert example in manual
+    assert "atlas codex" in manual and "atlas codex" in pages[BASE + "guide/"].html
+    assert f"({PDF})" in sources[paths[0]] and f"(../{PDF})" in manual
+    assert f"/{PDF}" in pages[BASE + "guide/"].links
     config = json.loads(manual.split("```json\n")[1].split("\n```")[0])
     assert config == json.loads(re.search(r"<code>(\{.*?\})</code>", pages[BASE + "guide/"].html, re.S)[1])
     for page in pages.values():
@@ -134,6 +138,9 @@ def check():
             if dest.hostname != DOMAIN:
                 assert dest.hostname in ("remnantsecurity.com", "apps.remnantsecurity.com")
                 continue
+            if dest.geturl() == BASE + PDF:
+                assets.add(PDF)
+                continue
             page = docs[dest._replace(fragment="").geturl()]
             assert not dest.fragment or dest.fragment in page.ids, link
         for raw in doc.refs:
@@ -144,6 +151,13 @@ def check():
         file = ROOT / path
         assert file.is_file() and file.stat().st_size and file.resolve().is_relative_to(ROOT), path
 
+    assert PDF in assets
+    data = (ROOT / PDF).read_bytes()
+    assert len(data) < 2 * 1024**2 and data.startswith(b"%PDF-") and data.rstrip().endswith(b"%%EOF")
+    assert len(re.findall(rb"/Type\s*/Page\b", data)) == 4
+    assert b"/StructTreeRoot" in data and b"/Marked true" in data
+    assert GITHUB_GUIDE.encode() in data and b"mailto:iantrimble@remnantsecurity.com" in data
+    assert not re.search(rb"/(?:JavaScript|JS|Launch|EmbeddedFile)\b|(?:localhost|127\.0\.0\.1|file:)/?", data)
     home = docs[BASE]
     schema = json.loads(home.scripts[0])
     assert schema["@type"] == "SoftwareApplication" and schema["url"] == BASE
