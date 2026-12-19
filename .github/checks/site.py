@@ -1,4 +1,5 @@
 """Check the published Pages tree without installing the template toolchain."""
+from html import unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -10,6 +11,9 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = "flightdeck.remnantsecurity.com"
 BASE = f"https://{DOMAIN}/"
+GITHUB_GUIDE = "https://github.com/itrimble/flightdeck-site/blob/main/docs/guide.md"
+DATE = re.compile(r"\d{1,2} \w+ \d{4} UTC")
+PRIVATE = re.compile(r"(localhost|127\.0\.0\.1|\.ts\.net|/Users/|/home/|\.env\b|PLACEHOLDER)")
 PAGES = {BASE: ROOT / "index.html", BASE + "guide/": ROOT / "guide/index.html"}
 
 
@@ -73,6 +77,38 @@ class Document(HTMLParser):
             self.capture = None
 
 
+def check_guides(pages):
+    paths = [ROOT / "README.md", ROOT / "docs/guide.md"]
+    sources = {path: path.read_text(encoding="utf-8") for path in paths}
+    manual = sources[paths[1]]
+    assert "(docs/guide.md)" in sources[paths[0]]
+    example = "flightdeck-tui --session 'forge/tmux:%12'"
+    assert example in manual
+    config = json.loads(manual.split("```json\n")[1].split("\n```")[0])
+    assert config == json.loads(re.search(r"<code>(\{.*?\})</code>", pages[BASE + "guide/"].html, re.S)[1])
+    for page in pages.values():
+        assert GITHUB_GUIDE in page.links
+        assert example in unescape(page.html)
+    for file, source in sources.items():
+        assert not PRIVATE.search(source), file
+        for link in re.findall(r"\]\(([^()\s]+)\)", source):
+            dest = urlsplit(link)
+            if dest.scheme == "mailto":
+                assert dest.path.endswith("@remnantsecurity.com")
+            elif dest.scheme:
+                page = pages[dest._replace(fragment="").geturl()]
+                assert not dest.fragment or dest.fragment in page.ids, link
+            else:
+                target = (file.parent / dest.path).resolve() if dest.path else file
+                assert target.is_relative_to(ROOT) and target.is_file(), link
+                if dest.fragment:
+                    headings = re.findall(r"^## (.+)$", sources[target], re.M)
+                    assert dest.fragment in {h.lower().replace(" ", "-") for h in headings}, link
+        pictures = re.findall(r"^!\[.+?\]\(.+?\)\n\n(\*.*?\*)$", source, re.M)
+        assert len(pictures) == source.count("![") > 0
+        assert all("Sample sessions" in text and DATE.search(text) for text in pictures)
+
+
 def check():
     assert (ROOT / "CNAME").read_text().strip() == DOMAIN
     assert (ROOT / ".nojekyll").exists()
@@ -80,18 +116,21 @@ def check():
     sitemap = ElementTree.parse(ROOT / "sitemap.xml")
     assert {loc.text for loc in sitemap.findall(".//{*}loc")} == PAGES.keys()
     docs = {url: Document(path) for url, path in PAGES.items()}
+    check_guides(docs)
     assets = {"ui.js"}
     for url, doc in docs.items():
         assert doc.canonical == url and doc.title_count == 1
         assert len(doc.captions) == doc.html.count("<figure") > 0
-        assert all("Sample sessions" in c and re.search(r"\d{1,2} \w+ \d{4} UTC", c) for c in doc.captions)
-        assert not re.search(r"(localhost|127\.0\.0\.1|\.ts\.net|/Users/|/home/|\.env\b|PLACEHOLDER)", doc.html)
+        assert all("Sample sessions" in c and DATE.search(c) for c in doc.captions)
+        assert not PRIVATE.search(doc.html)
         for link in doc.links:
             dest = urlsplit(urljoin(url, link))
             if dest.scheme == "mailto":
                 assert dest.path.endswith("@remnantsecurity.com")
                 continue
             assert dest.scheme == "https"
+            if link == GITHUB_GUIDE:
+                continue
             if dest.hostname != DOMAIN:
                 assert dest.hostname in ("remnantsecurity.com", "apps.remnantsecurity.com")
                 continue
@@ -113,6 +152,11 @@ def check():
     assert "font-style: italic" in (ROOT / "flightdeck.css").read_text()
     assert "prefers-reduced-motion" in (ROOT / "ui.js").read_text()
     assert all((ROOT / f"screens/{p.name}").relative_to(ROOT).as_posix() in assets for p in (ROOT / "screens").glob("*.webp"))
+    for name in ("phone-list", "phone-codex"):
+        key = f"screens/{name}.png"
+        assert key in assets
+        header = (ROOT / key).read_bytes()[:24]
+        assert header[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", header[16:24]) == (390, 844)
     for name in ("reel", "workflow"):
         for ext in ("webm", "mp4"):
             key = f"media/{name}.{ext}"
@@ -123,7 +167,7 @@ def check():
                        **{f"icon-{n}": (n, n) for n in (64, 256, 512)}}.items():
         header = (ROOT / f"{name}.png").read_bytes()[:24]
         assert header[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", header[16:24]) == size
-    print(f"Validated {len(docs)} pages, {len(assets)} assets, both videos and all local links.")
+    print(f"Validated {len(docs)} pages, {len(assets)} assets, both videos, GitHub documentation and local links.")
 
 
 if __name__ == "__main__":

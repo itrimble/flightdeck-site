@@ -1,13 +1,36 @@
-# Flightdeck website
+# Flightdeck
 
-[Flightdeck for Mac and Linux](https://flightdeck.remnantsecurity.com/) and its [user guide](https://flightdeck.remnantsecurity.com/guide/) are static pages served from the root of `main` by GitHub Pages.
+Find a coding session across Mac and Linux computers, read the last lines of output and open the exact tmux pane or iTerm2 split that needs a reply.
+
+**[Start with the GitHub guide](docs/guide.md)** · [Watch the 35-second tour](https://flightdeck.remnantsecurity.com/#tour) · [Read the illustrated guide](https://flightdeck.remnantsecurity.com/guide/)
+
+![Eight sample coding projects across three machines, with Atlas waiting for a reply](screens/fleet.webp)
+
+*The Flightdeck desktop on Linux in Midnight. Sample sessions, 19 Dec 2026 UTC.*
+
+## Try one workflow
+
+| I want to… | How |
+| --- | --- |
+| [Find an agent](docs/guide.md#find-a-terminal) | Press **⌘K** on macOS or **Ctrl+K** on Linux. Try a folder and agent together. |
+| [Open the same pane in a shell](docs/guide.md#use-the-same-pane-from-a-shell) | Copy the ID from `flightdeck-tui --list`. Use `--session` to open it in watch mode. |
+| [Reply from a phone](https://flightdeck.remnantsecurity.com/guide/#phone) | Use your private Tailscale Serve address, choose the card and check the split. |
+| [Reconnect after sleep](docs/guide.md#when-a-machine-goes-offline) | Choose **Retry now** for the affected machine. Read the last lines before resending. |
+
+## Availability
+
+Flightdeck is in development. The x86-64 Arch Linux and Omarchy preview has passed its package checks. The Mac app is still in testing. This repository hosts the public guide, sample media and website. It contains no installer or private service.
+
+For help, [contact support](mailto:iantrimble@remnantsecurity.com). Include your platform and the steps that triggered the problem. Keep private terminal output and hostnames out of public issues.
 
 ## Updating the pages
 
-1. Edit the Flightdeck product overlay in `site-templates/sites/flightdeck/`. Keep authenticated services, configuration and recordings of real work outside this repository.
+GitHub Pages serves the root of `main` at [flightdeck.remnantsecurity.com](https://flightdeck.remnantsecurity.com/).
+
+1. Edit the Flightdeck product overlay in `site-templates/sites/flightdeck/`. The GitHub guide comes from `public/docs/guide.md` in that overlay. Keep configuration and recordings of real work outside this repository.
 2. From the shared template checkout, run `npm ci` and `python3 sites/flightdeck/build.py`. The build prepares a temporary copy of the engine, renders the site and checks the product components.
 3. Preview `previews/flightdeck/` locally. Check the tour, keyboard navigation, image captions, reduced motion and the guide at phone and desktop widths.
 4. Copy the verified output here, including `CNAME` and `.nojekyll`. Remove obsolete generated assets from the change. Preserve `.github/` and this README.
 5. Run `python3 -B .github/checks/site.py` and `node --check ui.js`. Open a pull request and wait for **Verify public site** before merging. Check HTTPS and the guide after deployment.
 
-The tour and gallery show single windows of the Qt application connected to an isolated sample service. The public site has no connection to the private phone interface.
+The desktop captures and phone browser examples use an isolated sample service. The public site has no connection to the private phone interface.

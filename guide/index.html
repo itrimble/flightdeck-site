@@ -19,24 +19,27 @@
   </header>
   <main>
     <div class="intro">
-      <p class="eyebrow">User guide &nbsp; / &nbsp; macOS + Linux</p>
+      <p class="eyebrow">Flightdeck user guide &nbsp; / &nbsp; macOS + Linux</p>
       <h1>Pick up a session.</h1>
       <p>Already running Flightdeck? Press <kbd>⌘K</kbd> on Mac or <kbd>Ctrl+K</kbd> on Linux. Enter a machine, folder or coding agent. Use the arrow keys and press Return to open the selected pane.</p>
-      <p class="note">This guide covers the development build. There’s no public installer yet.</p>
+      <p class="note">This guide covers the development build. There’s no public installer yet. <a href="https://github.com/itrimble/flightdeck-site/blob/main/docs/guide.md">Read the quick start on GitHub</a>.</p>
     </div>
     <nav aria-label="On this page">
       <a href="#connect">Connect</a><a href="#find">Find a pane</a><a href="#write">Reply</a>
-      <a href="#start">Start a session</a><a href="#shortcuts">Shortcuts</a><a href="#recover">Reconnect</a>
+      <a href="#terminal">Use a shell</a><a href="#phone">Use a phone</a><a href="#start">Start a session</a>
+      <a href="#shortcuts">Shortcuts</a><a href="#recover">Reconnect</a>
     </nav>
     <section id="connect">
       <h2>Connect your computers</h2>
-      <p>The service runs on the computer where you open Flightdeck. It uses Python 3 on each machine and your existing SSH setup to reach the others. Before adding a computer, check that you can sign in to it without an interactive prompt.</p>
-      <p>On the computer running Flightdeck, add machines to <code>~/.config/flightdeck/config.json</code>. Give each one a unique ID using lowercase letters, numbers and hyphens. Replace <code>my-linux</code> with your own SSH host. Use <code>null</code> for this computer.</p>
+      <p>The service runs on the computer where you open Flightdeck. It uses Python 3 on each machine and your existing SSH setup to reach the others. Replace <code>my-linux</code> with your SSH host. The following check should print the Python and tmux versions without prompting you to sign in.</p>
+      <pre tabindex="0" aria-label="Check Python and tmux on a remote computer"><code>ssh -o BatchMode=yes my-linux 'python3 --version &amp;&amp; tmux -V'</code></pre>
+      <p>On the computer running Flightdeck, add machines to <code>~/.config/flightdeck/config.json</code>. Give each one a unique ID using lowercase letters, numbers and hyphens. The <code>ssh</code> value should match the host you just checked. Use <code>null</code> for this computer.</p>
       <pre tabindex="0" aria-label="Example configuration"><code>{
   "machines": [
     { "id": "desk", "name": "Desk", "ssh": null },
-    { "id": "linux", "name": "Linux", "ssh": "my-linux" }
-  ]
+    { "id": "forge", "name": "Forge Linux", "ssh": "my-linux" }
+  ],
+  "cursorCloud": false
 }</code></pre>
       <p>Restart the Flightdeck service after saving. For interactive access on Linux, run your agent inside tmux. On a Mac, use tmux or enable iTerm2’s Python API with the <code>iterm2</code> module installed for the probe.</p>
     </section>
@@ -54,6 +57,30 @@
       <p>Open a project card with Return and switch splits with <kbd>[</kbd> or <kbd>]</kbd>. Press <kbd>M</kbd> to compose a message. Each pane keeps its own draft while you switch. A sent message goes to the actual agent.</p>
       <p>In a terminal window, choose <strong>Type live</strong> or press Return to send individual keys. Press <kbd>Control+]</kbd> to stop. While typing, Escape goes to the remote program. When you’re watching, Escape closes the separate window.</p>
       <p>A read-only record has no input controls. A coding process outside tmux or iTerm2 may appear without a screen. Go back to its original terminal to interact with it. Optional Cursor Cloud sessions accept messages only.</p>
+    </section>
+    <section id="terminal">
+      <h2>Open that pane from a shell</h2>
+      <p>On the computer running the Flightdeck service, list its sessions. The first column is the ID. The next four show the machine, agent, access and project.</p>
+      <pre tabindex="0" aria-label="List available sessions"><code>flightdeck-tui --list</code></pre>
+      <p>In the Atlas example, the Codex pane on Forge Linux has the ID <code>forge/tmux:%12</code>. Replace the entire quoted value with the one from your list.</p>
+      <pre tabindex="0" aria-label="Open the example Atlas session"><code>flightdeck-tui --session 'forge/tmux:%12'</code></pre>
+      <p><strong>live</strong> means the pane can accept input. You still start in watch mode. <strong>record</strong> is a read-only transcript. For <strong>no screen</strong>, return to the original terminal. If the ID has disappeared, press Escape and list the sessions again.</p>
+    </section>
+    <section id="phone">
+      <h2>Check a session on your phone</h2>
+      <p>Use the private HTTPS address of your Flightdeck computer in Tailscale Serve. Sign in to Tailscale as the owner of that computer. The public site only shows examples.</p>
+      <div class="phone-steps">
+        <figure>
+          <img src="/screens/phone-list.png" width="390" height="844" loading="lazy" alt="Atlas needs a reply on Forge Linux. The search box and machine filters are above the projects.">
+          <figcaption>Find Atlas in the phone browser. Sample sessions, 19 Dec 2026 UTC.</figcaption>
+        </figure>
+        <figure>
+          <img src="/screens/phone-codex.png" width="390" height="844" loading="lazy" alt="Codex is selected in Atlas. Its output is above the Message field and Type live button.">
+          <figcaption>Read the Codex split before replying. Sample sessions, 19 Dec 2026 UTC.</figcaption>
+        </figure>
+      </div>
+      <p>Search for the project, tap its card, then select the agent at the top. Check the machine and folder before sending a message. Choose <strong>Type live</strong> only for direct keystrokes. Switching splits or leaving the page turns it off.</p>
+      <p>If you see <strong>Read-only transcript</strong>, there’s no input box for that session. Use the desktop to send files or start a new job.</p>
     </section>
     <section id="start">
       <h2>Start a fresh session</h2>
@@ -77,7 +104,7 @@
       <h3>When a machine shows no sessions</h3>
       <p>If the machine is offline, check its SSH connection. If it’s online, clear your search and choose <strong>All sessions</strong>. For a Linux shell, run <code>tmux list-panes -a</code> on that host. A process running outside tmux may only have a read-only record.</p>
       <h3>Keep access private</h3>
-      <p>The desktop and terminal client share a local Unix socket. The optional phone page runs separately behind Tailscale Serve and checks your Tailscale login. Keep it on your private network. This website has no connection to your fleet.</p>
+      <p>The desktop and terminal client share a local Unix socket. Keep the phone bridge on the loopback interface behind Tailscale Serve. If the private page won’t open, check the owner login and the HTTPS address configured on your host. <a href="#phone">See the phone walkthrough</a>.</p>
       <p>For help, email <a href="mailto:iantrimble@remnantsecurity.com">iantrimble@remnantsecurity.com</a> with the platform and steps to reproduce the issue. Leave out keys, host names and private terminal output.</p>
     </section>
     <footer><a href="/">← Flightdeck</a><a href="#guide-top">Back to top ↑</a></footer>

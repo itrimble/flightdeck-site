@@ -64,6 +64,10 @@ main h2 { letter-spacing: -.045em; text-wrap: balance; }
 #buy .text-6xl { font-size: clamp(1.7rem, 4.4vw, 3rem); }
 #buy .text-6xl, #buy h2 { overflow-wrap: anywhere; }
 #buy div.rounded-lg { background: linear-gradient(130deg, #142547, #0d1427); }
+#source { border-top: 1px solid #24314a; }
+#source .grid > div { background: #10192c; }
+#source pre { line-height: 1.65; color: #cae0fc; white-space: pre-wrap; overflow-wrap: anywhere; }
+#source pre:focus-visible { outline: 2px solid #88dcc8; outline-offset: 2px; }
 #sessions table { line-height: 1.6; }
 #sessions tr { border-color: #273249; }
 dialog.lightbox { background: #0e1525; color: #dce8ff; max-height: 96dvh; max-width: min(96vw, 88rem); padding: .7rem; border-radius: 1rem; border: 1px solid #536687; }
