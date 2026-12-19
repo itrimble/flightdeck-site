@@ -18,6 +18,12 @@ Press **O** on a project to open its current terminal directly. Use **N** to sta
 
 ## Use the same pane from a shell
 
+To follow the split in a local terminal window, choose **Open in Terminal** on a Mac or **Open in terminal app** on Linux. macOS may ask for permission to control Terminal. You can also choose **Copy terminal command** and paste it into a shell where `flightdeck-tui` is on your path.
+
+![Flightdeck on a Mac watching the Atlas route import on Forge Linux](../screens/terminal.webp)
+
+*The Mac viewer is watching Codex in the second Atlas split. Sample sessions, 19 Dec 2026 UTC.*
+
 Run `flightdeck-tui` on the computer running the Flightdeck service. Press `/` in the list and enter `atlas codex`. Search terms can match the machine, folder, project, agent or topic in any order. They have to match the same split.
 
 Press Return to keep the results. Check the agent and ID under the title. Use the arrows to move between matches and press Return to watch one. If the split disappears, the viewer waits for it with typing off. Press Esc to go back and Esc again to clear the search.
