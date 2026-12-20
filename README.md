@@ -20,7 +20,11 @@ Find a coding session across Mac and Linux computers, read the last lines of out
 
 ## Availability
 
-Flightdeck is in development. I opened the Apple silicon build offscreen on macOS 26.6.2 and 27.2. On Omarchy, I checked the x86-64 Arch package in a disposable installation, including an upgrade and a clean reinstall. A full desktop install is still on my list. This repository hosts the public guide, sample media and website. There’s no public installer yet.
+Flightdeck is in development. There’s no public installer yet.
+
+Apple notarized the [Apple silicon app and disk image](docs/guide.md#install-the-mac-preview). I checked both with Gatekeeper on macOS 26.6.2 and 27.2. The test install and upgrade used a temporary home and simulated login items. I still need to check startup at a real desktop login.
+
+On Omarchy, I checked the x86-64 Arch package in a disposable installation, including an upgrade and a clean reinstall. This repository hosts the public guide, sample media and website.
 
 For help, [contact support](mailto:iantrimble@remnantsecurity.com). Include your platform and the steps that triggered the problem. Keep private terminal output and hostnames out of public issues.
 

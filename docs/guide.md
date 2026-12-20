@@ -4,6 +4,17 @@
 
 Flightdeck shows coding sessions on your Macs and Linux computers. This guide covers the development build. The website uses sample sessions. It cannot open a connection to your machines.
 
+## Install the Mac preview
+
+There’s no public download yet. If you have the Apple silicon preview, use the disk image. Apple notarized both the app and the disk image. I checked them on macOS 26.6.2 and 27.2. The app declares 14.4 as its minimum, which I haven’t tested.
+
+1. Install Homebrew Python 3.10 or later with `brew install python`. Save drafts and quit Flightdeck before updating.
+2. Open `Flightdeck-0.1.0-macOS-arm64.dmg` and read the setup instructions. Copying just the app leaves out the service that finds your sessions.
+3. Run `/Volumes/Flightdeck/install` in Terminal, without `sudo`. If the volume name differs, drag the `install` file into Terminal and press Return.
+4. Eject the image. Click the plane in the menu bar. Add `~/.local/bin` to your PATH if you want to run `flightdeck-tui` from a shell.
+
+To check the download, run `shasum -a 256 Flightdeck-0.1.0-macOS-arm64.dmg` from its folder. The SHA-256 for this preview is `e4739f8199399e566a8b02928dff947c8df2640ee18d686e92872f85bb7dca13`.
+
 ## Find a terminal
 
 1. Choose **Terminals**. The shortcut is **⌘K** on a Mac and **Ctrl+K** on Linux. Leave live typing or the message editor first.
