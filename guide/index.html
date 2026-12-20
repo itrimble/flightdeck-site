@@ -20,23 +20,28 @@
   <main>
     <div class="intro">
       <h1>Flightdeck user guide</h1>
-      <p>To return to a coding session, press <kbd>⌘K</kbd> on Mac or <kbd>Ctrl+K</kbd> on Linux. Enter a machine, folder or agent. Use the arrow keys and press Return to open the selected pane.</p>
-      <p class="note">This guide covers the development build. There’s no public installer yet.</p>
+      <p>To find a coding session, press <kbd>⌘K</kbd> on Mac or <kbd>Ctrl+K</kbd> on Linux. Enter a machine, folder or agent. Use the arrow keys and press Return to open the selected pane.</p>
+      <p class="note">This guide covers preview 0.2.0. There’s no public installer yet.</p>
       <div class="guide-links">
         <a href="https://github.com/itrimble/flightdeck-site/blob/main/docs/guide.md">Quick start on GitHub</a>
         <a href="/guide/Flightdeck-Guide.pdf" download>Download PDF (4 pages)</a>
       </div>
     </div>
     <nav aria-label="On this page">
-      <a href="#connect">Connect</a><a href="#find">Find a pane</a><a href="#write">Reply</a>
+      <a href="#install">Install</a><a href="#connect">Connect</a><a href="#find">Find a pane</a><a href="#write">Reply</a>
       <a href="#terminal">Use a shell</a><a href="#phone">Use a phone</a><a href="#start">Start a session</a>
       <a href="#shortcuts">Shortcuts</a><a href="#recover">Reconnect</a>
     </nav>
+    <section id="install">
+      <h2>Install the preview</h2>
+      <p><strong>Apple silicon.</strong> Save drafts and quit Flightdeck from the menu bar before updating. Open the disk image, double-click <strong>Flightdeck Setup</strong> and choose <strong>Install</strong> or <strong>Update</strong>. Choose <strong>Open Flightdeck</strong>, then eject the disk. Setup includes Python and starts the menu bar app and service at login. If you use the command line, add <code>~/.local/bin</code> to your PATH. Run Setup again to remove them.</p>
+      <p><strong>Arch or Omarchy on x86-64.</strong> Before upgrading from 0.1, finish work in sessions that Flightdeck started. Restarting that older service can end them. Check the unsigned package and follow the steps in <code>START-HERE.md</code>. For a new install, run <code>systemctl --user enable --now flightdeck</code> and open Flightdeck.</p>
+    </section>
     <section id="connect">
       <h2>Connect your computers</h2>
-      <p>The service runs on the computer where you open Flightdeck. It uses Python 3 on each machine and your existing SSH setup to reach the others. Replace <code>my-linux</code> with your SSH host. The following check should print the Python and tmux versions without prompting you to sign in.</p>
+      <p>Replace <code>my-linux</code> with an SSH host. Check that you can reach Python and tmux on that computer without a password prompt.</p>
       <pre tabindex="0" aria-label="Check Python and tmux on a remote computer"><code>ssh -o BatchMode=yes my-linux 'python3 --version &amp;&amp; tmux -V'</code></pre>
-      <p>On the computer running Flightdeck, add machines to <code>~/.config/flightdeck/config.json</code>. Give each one a unique ID using lowercase letters, numbers and hyphens. The <code>ssh</code> value should match the host you just checked. Use <code>null</code> for this computer.</p>
+      <p>Edit <code>~/.config/flightdeck/config.json</code> on your Flightdeck computer. Use a unique ID per machine, <code>null</code> for local access and your SSH host for remote access.</p>
       <pre tabindex="0" aria-label="Example configuration"><code>{
   "machines": [
     { "id": "desk", "name": "Desk", "ssh": null },
@@ -44,16 +49,17 @@
   ],
   "cursorCloud": false
 }</code></pre>
-      <p>Restart the Flightdeck service after saving. For interactive access on Linux, run your agent inside tmux. On a Mac, use tmux or enable iTerm2’s Python API with the <code>iterm2</code> module installed for the probe.</p>
+      <p>After saving, restart the service when you’re ready to reconnect. For interactive access, run your agent in tmux. On a Mac, you can also use iTerm2 with its Python API and the <code>iterm2</code> module.</p>
     </section>
     <section id="find">
       <h2>Find the right split</h2>
       <p>Choose <strong>Terminals</strong> to search across machines, even when the grid shows just one. Try <code>atlas codex</code>. Each word narrows the list. Check the machine and pane ID if two results share a folder. Choose <strong>All sessions</strong> to include plain shells.</p>
       <figure>
         <img src="/screens/match.webp" width="1280" height="720" loading="lazy" alt="The search for atlas codex finds the Route import pane on Forge Linux.">
-        <figcaption>The picker finds a single Codex pane. Sample sessions, 19 Dec 2026 UTC.</figcaption>
+        <figcaption>The picker finds a single Codex pane. Sample sessions, 20 Dec 2026 UTC.</figcaption>
       </figure>
-      <p>Press <kbd>O</kbd> on a card or inside a project to open the current terminal in a separate window. Opening that pane again brings its window forward. Use <strong>Open in Terminal</strong> on Mac or <strong>Open in terminal app</strong> on Linux for the text client. The copy button gives you the equivalent command for a shell with <code>flightdeck-tui</code> on its path.</p>
+      <p>Press <kbd>O</kbd> on a card for a separate window. From there, press <kbd>⌘O</kbd> on Mac or <kbd>Ctrl+O</kbd> on Linux to open the same pane in a terminal app. Flightdeck remembers your choice. Use <strong>Options</strong> to change it.</p>
+      <p>If macOS denies access, choose <strong>Open Automation settings</strong> or <strong>Copy command</strong>. Paste the command into a shell on the computer running Flightdeck.</p>
     </section>
     <section id="write">
       <h2>Read first, then reply</h2>
@@ -72,19 +78,23 @@
     </section>
     <section id="phone">
       <h2>Check a session on your phone</h2>
-      <p>Use the private HTTPS address of your Flightdeck computer in Tailscale Serve. Sign in to Tailscale as the owner of that computer. The public site only shows examples.</p>
+      <p>On Mac, select the private phone bridge in Setup. On Arch, run <code>python3 -B /usr/share/flightdeck/flightdeck_web.py</code> while the service is running.</p>
       <div class="phone-steps">
         <figure>
           <img src="/screens/phone-list.png" width="390" height="844" loading="lazy" alt="Atlas needs a reply on Forge Linux. The search box and machine filters are above the projects.">
-          <figcaption>Find Atlas in the phone browser. Sample sessions, 19 Dec 2026 UTC.</figcaption>
+          <figcaption>Find Atlas in the phone browser. Sample sessions, 20 Dec 2026 UTC.</figcaption>
         </figure>
         <figure>
           <img src="/screens/phone-codex.png" width="390" height="844" loading="lazy" alt="Codex is selected in Atlas. Its output is above the Message field and Type live button.">
-          <figcaption>Read the Codex split before replying. Sample sessions, 19 Dec 2026 UTC.</figcaption>
+          <figcaption>Read the Codex split before replying. Sample sessions, 20 Dec 2026 UTC.</figcaption>
         </figure>
       </div>
+      <p>In Tailscale Serve, point private HTTPS port <code>8448</code> to loopback port <code>8790</code>. Sign in as the computer’s owner and open its private HTTPS address.</p>
       <p>Search for the project, tap its card, then select the agent at the top. Check the machine and folder before sending a message. Choose <strong>Type live</strong> only for direct keystrokes. Switching splits or leaving the page turns it off.</p>
-      <p>If you see <strong>Read-only transcript</strong>, there’s no input box for that session. Use the desktop to send files or start a new job.</p>
+      <p>Read-only transcripts block input. Use the desktop to start sessions and send files.</p>
+      <h3>If the signal drops</h3>
+      <p>Keep the page open. Each split keeps its own unsent draft in memory. Closing or refreshing the page can lose it. If a reply was on its way, read the last lines before trying again. Flightdeck won’t resend it for you.</p>
+      <p>Wait for fresh output. Check the split, then choose <strong>Type live</strong> again if you want to send individual keys.</p>
     </section>
     <section id="start">
       <h2>Start a fresh session</h2>
@@ -95,7 +105,7 @@
       <dl>
         <dt><kbd>/</kbd></dt><dd>Filter the project grid.</dd>
         <dt><kbd>1</kbd>–<kbd>9</kbd> &nbsp; <kbd>0</kbd></dt><dd>Show one machine or return to all of them.</dd>
-        <dt><kbd>C</kbd></dt><dd>Arrange panels and card sizes. Choose System, Midnight, Lagoon or Daylight. Select Less motion to turn off transitions.</dd>
+        <dt><kbd>C</kbd></dt><dd>Arrange panels. Choose System, Midnight, Lagoon, Daylight, Dusk or High contrast. Select Less motion to turn off transitions.</dd>
         <dt><kbd>P</kbd></dt><dd>Show the project panels. In a narrow window, switch between panels and terminal.</dd>
         <dt><kbd>W</kbd> &nbsp; <kbd>+</kbd> &nbsp; <kbd>−</kbd></dt><dd>Toggle line wrapping or adjust terminal text size.</dd>
         <dt><kbd>?</kbd></dt><dd>Open the shortcut list in the main window.</dd>
@@ -103,7 +113,7 @@
     </section>
     <section id="recover">
       <h2>After a connection drops</h2>
-      <p>Leave the terminal open. Flightdeck will try to reconnect to the same pane. If you’ve just woken the host, select it on the desktop or phone and choose <strong>Retry now</strong>. In the text client, select the machine by number and press <kbd>r</kbd>. Other machines stay connected.</p>
+      <p>Leave the terminal open. Flightdeck waits for the same pane with typing off. After waking a host, select it and choose <strong>Retry now</strong>. In the text client, select its number and press <kbd>r</kbd>.</p>
       <p>Wait for a fresh screen and check the machine and pane before enabling live input again. If a send was interrupted, read the last lines before resending. The agent may have received it.</p>
       <h3>When a machine shows no sessions</h3>
       <p>If the machine is offline, check its SSH connection. If it’s online, clear your search and choose <strong>All sessions</strong>. For a Linux shell, run <code>tmux list-panes -a</code> on that host. A process running outside tmux may only have a read-only record.</p>

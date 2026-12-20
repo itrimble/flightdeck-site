@@ -2,29 +2,30 @@
 
 Find a coding session across Mac and Linux computers, read the last lines of output and open the exact tmux pane or iTerm2 split that needs a reply.
 
-**[Start with the GitHub guide](docs/guide.md)** · [Watch the 35-second tour](https://flightdeck.remnantsecurity.com/#tour) · [Read the illustrated guide](https://flightdeck.remnantsecurity.com/guide/) · [Download the four-page PDF](guide/Flightdeck-Guide.pdf)
+**[Start with the GitHub guide](docs/guide.md)** · [Watch the 36-second tour](https://flightdeck.remnantsecurity.com/#tour) · [Read the illustrated guide](https://flightdeck.remnantsecurity.com/guide/) · [Download the four-page PDF](guide/Flightdeck-Guide.pdf)
 
 ![Eight sample coding projects across three machines, with Atlas waiting for a reply](screens/fleet.webp)
 
-*The Flightdeck desktop on Linux in Midnight. Sample sessions, 19 Dec 2026 UTC.*
+*The Flightdeck desktop on Linux in Midnight. Sample sessions, 20 Dec 2026 UTC.*
 
 ## Try one workflow
 
 | I want to… | How |
 | --- | --- |
+| [Start my first shell](docs/guide.md#start-with-one-shell) | Press **N**. Confirm the machine, home folder and **Only a shell** before choosing **Start**. |
 | [Find an agent](docs/guide.md#find-a-terminal) | Press **⌘K** on macOS or **Ctrl+K** on Linux. Try a folder and agent together. |
 | [Search the terminal list](docs/guide.md#use-the-same-pane-from-a-shell) | In `flightdeck-tui`, press `/`, enter a project and an agent, then check the matching pane ID. |
-| [Open the same pane in a shell](docs/guide.md#use-the-same-pane-from-a-shell) | Copy the ID from `flightdeck-tui --list`. Use `--session` to open it in watch mode. |
+| [Open the same pane in a shell](docs/guide.md#use-the-same-pane-from-a-shell) | Press **⌘O** on Mac or **Ctrl+O** on Linux in a session window. Use **Options** to change terminal apps. |
 | [Reply from a phone](https://flightdeck.remnantsecurity.com/guide/#phone) | Use your private Tailscale Serve address, choose the card and check the split. |
 | [Reconnect after sleep](docs/guide.md#when-a-machine-goes-offline) | Choose **Retry now** for the affected machine. Read the last lines before resending. |
 
 ## Availability
 
-Flightdeck is in development. There’s no public installer yet.
+I’m testing Flightdeck 0.2.0 privately. There’s no public installer yet. This repository holds the guide, sample media and website.
 
-Apple notarized the [Apple silicon app and disk image](docs/guide.md#install-the-mac-preview). I checked both with Gatekeeper on macOS 26.6.2 and 27.2. The test install and upgrade used a temporary home and simulated login items. I still need to check startup at a real desktop login.
-
-On Omarchy, I checked the x86-64 Arch package in a disposable installation, including an upgrade and a clean reinstall. This repository hosts the public guide, sample media and website.
+- **[Apple silicon](docs/guide.md#install-the-mac-preview)**. Open Flightdeck Setup in the disk image. It includes Python and sets up your login items. Apple notarized the app, installer and disk image. I checked login in a disposable macOS 14.5 system. The declared minimum of 14.4 remains untested.
+- **[Arch Linux and Omarchy](docs/guide.md#install-on-arch-linux-or-omarchy)**. The x86-64 package is unsigned. I tested the upgrade in a disposable Arch desktop. A shell that Flightdeck started kept running through a service crash, reinstall and removal. Save your work before upgrading from 0.1.
+- **[Phone browser](https://flightdeck.remnantsecurity.com/guide/#phone)**. The optional bridge stays off until you enable it. I checked the web client with synthetic sessions in a temporary WebKit test on an iPhone. I haven’t tested a live connection over Tailscale on the phone.
 
 For help, [contact support](mailto:iantrimble@remnantsecurity.com). Include your platform and the steps that triggered the problem. Keep private terminal output and hostnames out of public issues.
 

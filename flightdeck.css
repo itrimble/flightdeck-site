@@ -49,7 +49,7 @@ body:not(.guide) main > section:not(#top) { scroll-margin-top: 0; padding-block:
 #top :is(a, p.rounded-full), #buy a { white-space: nowrap; }
 #top figure > div, #tour figure > div, #context figure > div {
   border-color: #6688c570; background: linear-gradient(155deg, #263e65, #152442 35%, #1f314b);
-  border-radius: 1rem; box-shadow: 0 1.75rem 4rem -1.75rem #000b, 0 0 5.5rem -2rem #5489eb45;
+  border-radius: 1rem; box-shadow: 0 1.75rem 4rem -1.75rem #000b;
 }
 figure > div { border-color: #384564; }
 figcaption { font-style: italic; line-height: 1.55; }
@@ -94,8 +94,15 @@ dialog.lightbox p { text-align: center; font-size: .88rem; padding: .75rem; font
   #top .grid { gap: 1.6rem; }
   #top p.max-w-xl { max-width: 30rem; margin-inline: auto; }
   #buy .rounded-lg { padding: 1.25rem; }
-  #sessions table { font-size: .79rem; }
-  #sessions td, #sessions th { padding-inline: .44rem; white-space: normal; overflow-wrap: anywhere; }
+  #sessions td, #sessions th { padding-inline: .75rem; white-space: normal; }
+}
+@media (max-width: 599px) {
+  /* Keep the column labels available to screen readers. Give each source a full line. */
+  #sessions thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #sessions tbody tr { display: grid; gap: .3rem; padding: 1rem 1.1rem; }
+  #sessions tbody :is(th, td) { display: block; padding: 0; line-height: 1.5; }
+  #sessions th[scope=row] { color: #edf3ff; font-size: .96rem; }
+  #sessions tbody td:last-child { color: #86dec9; }
 }
 @media (max-width: 385px) {
   header nav { gap: .6rem; }

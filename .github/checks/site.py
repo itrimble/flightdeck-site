@@ -83,6 +83,16 @@ def check_guides(pages):
     sources = {path: path.read_text(encoding="utf-8") for path in paths}
     manual = sources[paths[1]]
     assert "(docs/guide.md)" in sources[paths[0]]
+    version = re.search(r"\bFlightdeck (?:preview )?(\d+\.\d+\.\d+)\b", sources[paths[0]])
+    assert version, "Keep the preview number in the GitHub overview"
+    release = version[1]
+    for page in (manual, pages[BASE].html, pages[BASE + "guide/"].html):
+        assert re.search(rf"\b{re.escape(release)}\b", page), "The site and both guides must describe the same release"
+    assert f"shasum -a 256 Flightdeck-{release}-macOS-arm64.dmg" in manual
+    package = re.search(rf"sha256sum -c flightdeck-({re.escape(release)}-\d+)-x86_64\.pkg\.tar\.zst\.sha256", manual)
+    assert package and f"sha256sum Flightdeck-{package[1]}-Arch-x86_64.zip" in manual, "Check both Linux downloads"
+    digests = re.findall(r"SHA-256\*\*\s+`([0-9a-f]{64})`", manual)
+    assert len(digests) == len(set(digests)) == 3, "Include distinct Mac, Linux ZIP and Arch package hashes"
     example = "flightdeck-tui --session 'forge/tmux:%12'"
     assert example in manual
     assert "atlas codex" in manual and "atlas codex" in pages[BASE + "guide/"].html
