@@ -33,11 +33,11 @@ pacman -Qip ./flightdeck-0.2.0-1-x86_64.pkg.tar.zst
 
 **Linux ZIP SHA-256**
 
-`5689b98c27da07cfbb0fc8b3b92791262df6212441699bb8d42ef7497896eeed`
+`010fb1d5a17476e25044e94526ba3640598161411843047f9aeb30efc46c7981`
 
 **Arch package SHA-256**
 
-`0fa53be7023432a0b1be36725e8ef1ffc6b90c13701cc7f2e83067ad58bebd5d`
+`847a087600f92c97bf1dc921a41f969497627b7bfeebf1df8c6b0d14a89db1bc`
 
 Proceed only if the machine is x86-64, the package name and checksum match and you trust the source. The package is unsigned. Keep your package manager’s signature policy in place.
 
@@ -49,11 +49,25 @@ systemctl --user enable --now flightdeck.service
 
 After an upgrade, run `systemctl --user restart flightdeck.service`. Open Flightdeck. For help, check `systemctl --user status flightdeck.service` and the included `START-HERE.md`.
 
+### Add the Omarchy bar widget
+
+Check `command -v flightdeck flightdeck-tui`. Both should point to `/usr/bin` for the package. Keep any personal widget edits before refreshing an older copy.
+
+```sh
+mkdir -p ~/.config/omarchy/plugins/ian.flightdeck
+cp -Ri /usr/share/flightdeck/plugin/. ~/.config/omarchy/plugins/ian.flightdeck/
+omarchy bar put ian.flightdeck --section right
+```
+
+Open the plane in the bar. Select a card to open the project, or choose **Open in a terminal** for the text client. If the local service is stopped, choose **Start the service**.
+
 ## Start with one shell
 
 Choose **New session** or press **N**. Confirm the computer and home folder (`~`). Leave **Only a shell** selected and choose **Start**. The machine needs tmux. To start an agent instead, choose an existing project folder and an agent installed there.
 
 ## Find a terminal
+
+A card groups the splits in one tab or tmux window. Open it to see the session that needs attention first. When two splits have the same status, the Arch preview prefers the coding agent. Use **Terminals** to pick a specific split.
 
 1. Choose **Terminals**. The shortcut is **⌘K** on a Mac and **Ctrl+K** on Linux. Leave live typing or the message editor first.
 2. Try a project and agent together, such as `atlas codex`. This searches across machines, even when the grid is filtered. Choose **All sessions** to include ordinary shells.
@@ -79,7 +93,9 @@ If macOS denies access, choose **Open Automation settings** and allow Flightdeck
 
 *The Mac viewer is watching Codex in the second Atlas split. Sample sessions, 20 Dec 2026 UTC.*
 
-Press **C** in the main window to arrange the grid. Choose System, Midnight, Lagoon, Daylight, Dusk or High contrast. Select **Less motion** to turn off transitions.
+Press **C** to open **Arrange**. Choose System, Midnight, Lagoon, Daylight, Dusk or High contrast. Turn on **Less motion** to stop transitions.
+
+On Arch, the current theme has keyboard focus. Use the arrow keys to move between colors and Space to apply one. Tab and Shift+Tab move through the other settings. Press Esc to close. On the Mac preview, click a theme.
 
 Run `flightdeck-tui` on the computer running the Flightdeck service. Press `/` in the list and enter `atlas codex`. Search terms can match the machine, folder, project, agent or topic in any order. They have to match the same split.
 
@@ -148,6 +164,7 @@ Changing splits or leaving the phone page stops live typing. Each split keeps it
 - Wake the computer, select it and choose **Retry now**. In the terminal client, choose its number and press **r**. Other machines keep working.
 - Wait for fresh output and check the pane ID. If a send was interrupted, look for the message before resending it.
 - For a missing session, clear filters and run `tmux list-panes -a` on the host. An ordinary terminal can appear without an interactive screen.
+- If the bar falls behind, check the main window or `flightdeck-tui --list`. They get updates directly from the service. On Omarchy, refresh the optional widget from `/usr/share/flightdeck/plugin/` after upgrading the package.
 - If an external terminal won’t open, use **Copy command** and check that `flightdeck-tui --list` works in your shell.
 
 For help, [email support](mailto:iantrimble@remnantsecurity.com) with the platform, steps and error. Omit keys, machine names and private terminal output.
