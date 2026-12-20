@@ -23,9 +23,9 @@ Find a coding session across Mac and Linux computers, read the last lines of out
 
 I’m testing Flightdeck 0.2.0 privately. There’s no public installer yet. This repository holds the guide, sample media and website.
 
-- **[Apple silicon](docs/guide.md#install-the-mac-preview)**. Open Flightdeck Setup in the disk image. It includes Python and sets up your login items. Apple notarized the app, installer and disk image. I checked login in a disposable macOS 14.5 system. The declared minimum of 14.4 remains untested.
-- **[Arch Linux and Omarchy](docs/guide.md#install-on-arch-linux-or-omarchy)**. The x86-64 package is unsigned. I tested the upgrade and the Omarchy 4.6.1 bar in a disposable Arch desktop running Sway. A shell that Flightdeck started kept running through a service crash, reinstall and removal. Save your work before upgrading from 0.1.
-- **[Phone browser](https://flightdeck.remnantsecurity.com/guide/#phone)**. The optional bridge stays off until you enable it. I checked the web client with synthetic sessions in a temporary WebKit test on an iPhone. I haven’t tested a live connection over Tailscale on the phone.
+- **[Apple silicon](docs/guide.md#install-the-mac-preview)**. Open Flightdeck Setup in the disk image. It includes Python and sets up your login items. Apple notarized the app, installer and disk image. I checked login on macOS 14.5 and installed the preview on 15.7.7. If the first launch takes longer than Setup expects, [check the installed copy](docs/guide.md#install-the-mac-preview) before trying again. I haven’t tested 14.4.
+- **[Arch Linux and Omarchy](docs/guide.md#install-on-arch-linux-or-omarchy)**. The x86-64 package is unsigned. I tested the upgrade and the Omarchy 4.6.1 bar in a disposable Arch desktop running Sway. I reconnected to the same split after a dropped connection. Both shells that I was watching survived a service restart, reinstall and removal. Save your work before upgrading from 0.1.
+- **[Phone browser](https://flightdeck.remnantsecurity.com/guide/#phone)**. The optional bridge stays off until you enable it. I tested a dropped connection in Safari 18.6 and Chrome 159 on Mac. On an iPhone, I used synthetic sessions and a simulated connection to check the keyboard and draft recovery. I haven’t tested a live connection over Tailscale on the phone.
 
 For help, [contact support](mailto:iantrimble@remnantsecurity.com). Include your platform and the steps that triggered the problem. Keep private terminal output and hostnames out of public issues.
 

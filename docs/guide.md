@@ -13,6 +13,8 @@ There’s no public download yet. For the private preview, use the Apple silicon
 3. Open the disk image and double-click **Flightdeck Setup**. Choose **Install** or **Update**. Setup installs the app and login items, then checks that the session service answers.
 4. Choose **Open Flightdeck**, then eject the disk. Click the plane to reopen the window. Add `~/.local/bin` to your PATH if you use the text client.
 
+If macOS asks whether to open Flightdeck, choose **Open**. The first check can time out while that prompt is on screen. Wait for the plane in the menu bar, then run `~/.local/bin/flightdeck-tui --list`. An empty list is normal before you start a session. If the command finishes without an error and **Check again** offers an update, close Setup. The service is already running.
+
 To remove the app and login items, quit Flightdeck. Open Setup again, choose **Remove Flightdeck**, then **Move to Trash**. Your settings remain available for a later install.
 
 **Mac disk image SHA-256**
@@ -33,11 +35,11 @@ pacman -Qip ./flightdeck-0.2.0-1-x86_64.pkg.tar.zst
 
 **Linux ZIP SHA-256**
 
-`010fb1d5a17476e25044e94526ba3640598161411843047f9aeb30efc46c7981`
+`9888519fad714107c5fd60104e49319e9d235fecf81c30bed2183d5ec666e808`
 
 **Arch package SHA-256**
 
-`847a087600f92c97bf1dc921a41f969497627b7bfeebf1df8c6b0d14a89db1bc`
+`cfc717b209834f1a214ea6b6e7acbcb3b6a2d329fd79121dbebe402c10e02d76`
 
 Proceed only if the machine is x86-64, the package name and checksum match and you trust the source. The package is unsigned. Keep your package manager’s signature policy in place.
 
@@ -129,10 +131,16 @@ While typing, Escape goes to the remote program. Stop typing before using Escape
 
 ## Connect another machine
 
-Use your SSH host in place of `my-linux`. Check that the remote computer can run Python 3 and tmux without an interactive sign-in.
+Use your SSH host in place of `my-linux`. On Linux, check that Python 3.10 or later and tmux run without an interactive sign-in.
 
 ```sh
 ssh -o BatchMode=yes my-linux 'python3 --version && tmux -V'
+```
+
+On a Mac with the Apple silicon preview installed, check its bundled Python directly. This avoids asking macOS to install developer tools. Replace `my-mac` with the SSH alias.
+
+```sh
+ssh -o BatchMode=yes my-mac '/Applications/Flightdeck.app/Contents/Resources/runtime/bin/python3 -I -B --version'
 ```
 
 Add the machine to `~/.config/flightdeck/config.json` on the computer running Flightdeck. Keep existing entries. Give each machine a unique lowercase ID. Use `null` for this computer.
@@ -162,6 +170,7 @@ Changing splits or leaving the phone page stops live typing. Each split keeps it
 ## When a machine goes offline
 
 - Wake the computer, select it and choose **Retry now**. In the terminal client, choose its number and press **r**. Other machines keep working.
+- If a machine never connects, try the [SSH check](#connect-another-machine). A password prompt or a startup script that waits for a key can stall the connection. Keep interactive prompts in interactive shells.
 - Wait for fresh output and check the pane ID. If a send was interrupted, look for the message before resending it.
 - For a missing session, clear filters and run `tmux list-panes -a` on the host. An ordinary terminal can appear without an interactive screen.
 - If the bar falls behind, check the main window or `flightdeck-tui --list`. They get updates directly from the service. On Omarchy, refresh the optional widget from `/usr/share/flightdeck/plugin/` after upgrading the package.
