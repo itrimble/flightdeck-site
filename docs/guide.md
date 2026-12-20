@@ -2,18 +2,56 @@
 
 [Watch the desktop tour](https://flightdeck.remnantsecurity.com/#tour) · [Illustrated user guide](https://flightdeck.remnantsecurity.com/guide/) · [Download the PDF](../guide/Flightdeck-Guide.pdf) · [Reconnect](#when-a-machine-goes-offline)
 
-Flightdeck shows coding sessions on your Macs and Linux computers. This guide covers the development build. The website uses sample sessions. It cannot open a connection to your machines.
+Flightdeck shows coding sessions on your Macs and Linux computers. This guide covers preview 0.2.0. The website uses sample sessions. It cannot open a connection to your machines.
 
 ## Install the Mac preview
 
-There’s no public download yet. If you have the Apple silicon preview, use the disk image. Apple notarized both the app and the disk image. I checked them on macOS 26.6.2 and 27.2. The app declares 14.4 as its minimum, which I haven’t tested.
+There’s no public download yet. For the private preview, use the Apple silicon disk image. Apple notarized the app, Flightdeck Setup and the disk image. Setup includes Python. The minimum version is macOS 14.4. My oldest test system ran 14.5.
 
-1. Install Homebrew Python 3.10 or later with `brew install python`. Save drafts and quit Flightdeck before updating.
-2. Open `Flightdeck-0.1.0-macOS-arm64.dmg` and read the setup instructions. Copying just the app leaves out the service that finds your sessions.
-3. Run `/Volumes/Flightdeck/install` in Terminal, without `sudo`. If the volume name differs, drag the `install` file into Terminal and press Return.
-4. Eject the image. Click the plane in the menu bar. Add `~/.local/bin` to your PATH if you want to run `flightdeck-tui` from a shell.
+1. Save drafts. If you’re updating, quit Flightdeck from the plane in the menu bar.
+2. Check the disk image with `shasum -a 256 Flightdeck-0.2.0-macOS-arm64.dmg`. Compare the result with the checksum below.
+3. Open the disk image and double-click **Flightdeck Setup**. Choose **Install** or **Update**. Setup installs the app and login items, then checks that the session service answers.
+4. Choose **Open Flightdeck**, then eject the disk. Click the plane to reopen the window. Add `~/.local/bin` to your PATH if you use the text client.
 
-To check the download, run `shasum -a 256 Flightdeck-0.1.0-macOS-arm64.dmg` from its folder. The SHA-256 for this preview is `e4739f8199399e566a8b02928dff947c8df2640ee18d686e92872f85bb7dca13`.
+To remove the app and login items, quit Flightdeck. Open Setup again, choose **Remove Flightdeck**, then **Move to Trash**. Your settings remain available for a later install.
+
+**Mac disk image SHA-256**
+
+`08bbbabfd9cef8871a5efe6cac9efb4ae9ef4a517b5459c71925f55979aec77e`
+
+## Install on Arch Linux or Omarchy
+
+Use the x86-64 package in the ZIP. **Before upgrading from 0.1, save your work in tmux.** If the old service started your tmux server, stopping it can end all sessions on that server. Version 0.2.0 starts new servers separately.
+
+Run `sha256sum Flightdeck-0.2.0-1-Arch-x86_64.zip` in the download folder. Compare the result with **Linux ZIP SHA-256** below before extracting it. If the numbers match, unzip the archive, open a terminal in the extracted folder and run these checks as your normal user.
+
+```sh
+uname -m
+sha256sum -c flightdeck-0.2.0-1-x86_64.pkg.tar.zst.sha256
+pacman -Qip ./flightdeck-0.2.0-1-x86_64.pkg.tar.zst
+```
+
+**Linux ZIP SHA-256**
+
+`5689b98c27da07cfbb0fc8b3b92791262df6212441699bb8d42ef7497896eeed`
+
+**Arch package SHA-256**
+
+`0fa53be7023432a0b1be36725e8ef1ffc6b90c13701cc7f2e83067ad58bebd5d`
+
+Proceed only if the machine is x86-64, the package name and checksum match and you trust the source. The package is unsigned. Keep your package manager’s signature policy in place.
+
+```sh
+sudo pacman -U ./flightdeck-0.2.0-1-x86_64.pkg.tar.zst
+systemctl --user daemon-reload
+systemctl --user enable --now flightdeck.service
+```
+
+After an upgrade, run `systemctl --user restart flightdeck.service`. Open Flightdeck. For help, check `systemctl --user status flightdeck.service` and the included `START-HERE.md`.
+
+## Start with one shell
+
+Choose **New session** or press **N**. Confirm the computer and home folder (`~`). Leave **Only a shell** selected and choose **Start**. The machine needs tmux. To start an agent instead, choose an existing project folder and an agent installed there.
 
 ## Find a terminal
 
@@ -23,17 +61,25 @@ To check the download, run `shasum -a 256 Flightdeck-0.1.0-macOS-arm64.dmg` from
 
 ![The Atlas search returns one Codex split on Forge Linux](../screens/match.webp)
 
-*The desktop picker on Linux finds the Atlas route import. Sample sessions, 19 Dec 2026 UTC.*
+*The desktop picker on Linux finds the Atlas route import. Sample sessions, 20 Dec 2026 UTC.*
 
 Press **O** on a project to open its current terminal directly. Use **N** to start a new tmux session on an online computer. Choose an existing folder and an installed agent or **Only a shell**. If confirmation times out, look for the new pane before starting another.
 
 ## Use the same pane from a shell
 
-To follow the split in a local terminal window, choose **Open in Terminal** on a Mac or **Open in terminal app** on Linux. macOS may ask for permission to control Terminal. You can also choose **Copy terminal command** and paste it into a shell where `flightdeck-tui` is on your path.
+Press **⌘O** on Mac or **Ctrl+O** on Linux from a session window in watch mode. Choose an installed terminal. Flightdeck remembers your choice. **Options** or **⌘Shift+O** on Mac and **Ctrl+Shift+O** on Linux let you switch.
+
+![The Mac chooser shows Terminal and iTerm2 for a specific Linux pane](../screens/terminal-apps.webp)
+
+*Selecting a local terminal for a Linux pane on a Mac. Sample sessions, 20 Dec 2026 UTC.*
+
+If macOS denies access, choose **Open Automation settings** and allow Flightdeck to control the selected app. You can also choose **Copy command** and paste it into a shell where `flightdeck-tui` is on your path.
 
 ![Flightdeck on a Mac watching the Atlas route import on Forge Linux](../screens/terminal.webp)
 
-*The Mac viewer is watching Codex in the second Atlas split. Sample sessions, 19 Dec 2026 UTC.*
+*The Mac viewer is watching Codex in the second Atlas split. Sample sessions, 20 Dec 2026 UTC.*
+
+Press **C** in the main window to arrange the grid. Choose System, Midnight, Lagoon, Daylight, Dusk or High contrast. Select **Less motion** to turn off transitions.
 
 Run `flightdeck-tui` on the computer running the Flightdeck service. Press `/` in the list and enter `atlas codex`. Search terms can match the machine, folder, project, agent or topic in any order. They have to match the same split.
 
@@ -89,19 +135,19 @@ Restart the Flightdeck service after editing. Run the agent inside tmux for an i
 
 ## Reply from a phone
 
-Use your computer’s private Tailscale Serve address while signed in as its owner. Keep the bridge private. Search for the project, tap the card and select a split at the top. Check the machine and folder. Use **Message** for a whole reply or **Type live** for individual keys.
+Phone access is off by default. On a Mac, opt in through Setup. On Arch, start the bridge with `python3 -B /usr/share/flightdeck/flightdeck_web.py`. Follow the [private setup instructions](https://flightdeck.remnantsecurity.com/guide/#phone) and open the private Tailscale Serve address as its owner. Search for the project, tap the card and select a split at the top. Check the machine and folder. Use **Message** for a whole reply or **Type live** for individual keys.
 
 ![The Codex split in Atlas shown in the phone browser with live typing off](../screens/phone-codex.png)
 
-*The phone view in a 390 × 844 browser window with Codex selected. Sample sessions, 19 Dec 2026 UTC.*
+*The phone view in a 390 × 844 browser window with Codex selected. Sample sessions, 20 Dec 2026 UTC.*
 
-Changing splits or leaving the phone page stops live typing. Use the desktop to start sessions or transfer files. [See both phone screens](https://flightdeck.remnantsecurity.com/guide/#phone).
+Changing splits or leaving the phone page stops live typing. Each split keeps its own unsent draft while the page stays open. After reconnecting, check the last lines before sending anything again. Use the desktop to start sessions or transfer files. [See both phone screens](https://flightdeck.remnantsecurity.com/guide/#phone).
 
 ## When a machine goes offline
 
 - Wake the computer, select it and choose **Retry now**. In the terminal client, choose its number and press **r**. Other machines keep working.
 - Wait for fresh output and check the pane ID. If a send was interrupted, look for the message before resending it.
 - For a missing session, clear filters and run `tmux list-panes -a` on the host. An ordinary terminal can appear without an interactive screen.
-- If an external terminal won’t open, use **Copy terminal command** and check that `flightdeck-tui --list` works in your shell.
+- If an external terminal won’t open, use **Copy command** and check that `flightdeck-tui --list` works in your shell.
 
 For help, [email support](mailto:iantrimble@remnantsecurity.com) with the platform, steps and error. Omit keys, machine names and private terminal output.
